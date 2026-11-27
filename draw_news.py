@@ -1,72 +1,127 @@
-"""Draw the news image for 27 November 2026 (build-time tool only).
+"""Paint the 27 November 2026 news image.
 
-Not part of the entry program: main.py is the entrypoint and only copies
-entry.png to /output/entry.png. This script is how the image itself was
-made, with Pillow, so the text stays crisp and legible.
+Build-time only: the submitted program (main.py) merely copies the
+finished picture into the output folder. This module draws it with
+Pillow — six full-width strips, one story each, under a navy banner.
 """
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
+from PIL import ImageDraw
+from PIL import ImageFont
 
-W, H = 1024, 1024
-BG = (250, 247, 240)
-INK = (24, 28, 36)
-NAVY = (18, 38, 66)
-RED = (178, 34, 34)
-TEAL = (14, 116, 110)
-GOLD = (180, 130, 20)
-GREY = (90, 96, 106)
+CANVAS = 1024
+EDGE = 40
+BANNER_H = 170
+STRIP_H = 112
+STRIP_GAP = 12
+FIRST_STRIP_TOP = 194
+
+PAPER = (248, 245, 238)
+INK = (26, 30, 38)
+MUTED = (88, 94, 104)
 CARD = (255, 255, 255)
-LINE = (210, 206, 198)
+RULE = (212, 208, 200)
+NAVY = (15, 35, 63)
+SCARLET = (172, 32, 32)
+TEAL = (13, 110, 105)
+OCHRE = (176, 126, 18)
+GOLD_TEXT = (255, 214, 90)
+PALE_TEXT = (198, 208, 224)
 
-def font(name, size):
-    return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/{name}", size)
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 
-F_TITLE = font("DejaVuSans-Bold.ttf", 64)
-F_DATE = font("DejaVuSans-Bold.ttf", 30)
-F_TAG = font("DejaVuSans-Bold.ttf", 20)
-F_HEAD = font("DejaVuSans-Bold.ttf", 29)
-F_BODY = font("DejaVuSans.ttf", 21)
-F_FOOT = font("DejaVuSans.ttf", 19)
 
-img = Image.new("RGB", (W, H), BG)
-d = ImageDraw.Draw(img)
+def load(bold, size):
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    return ImageFont.truetype(f"{FONT_DIR}/{name}", size)
 
-# Header
-d.rectangle([0, 0, W, 168], fill=NAVY)
-d.text((36, 26), "WORLD NEWS", font=F_TITLE, fill=(255, 255, 255))
-d.text((36, 106), "FRIDAY  27  NOVEMBER  2026", font=F_DATE, fill=(255, 214, 90))
-d.text((36, 138), "Six stories that defined the day", font=F_FOOT, fill=(200, 210, 225))
 
-panels = [
-    ("KUWAIT", RED, "Two Italians killed in\ndrone strike on Kuwait",
-     "Technicians hit at a Kuwaiti military\nsite; Italy blames Iran, Tehran denies it."),
-    ("BRUSSELS", NAVY, "EU leaders fail to agree\nbudget and Ukraine loan",
-     "Twelve hours of talks end with no deal\non the 2028-34 budget or a \u20ac45bn loan."),
-    ("UKRAINE", TEAL, "Russia fires 155 drones\nat Ukraine overnight",
-     "Air defences down 110; strikes hit 27\nsites, one killed in Zaporizhzhia."),
-    ("MARKETS", GOLD, "Global stocks rally as\nAI trade rebounds",
-     "Nasdaq futures up 2.7%; Shanghai\nclimbs 3.7% on the day."),
-    ("CONGO", RED, "Congo Ebola outbreak\npasses 12,000 cases",
-     "12,021 infections and 5,904 deaths;\nfighting in Ituri disrupts the response."),
-    ("NEW ZEALAND", TEAL, "New Zealand parliament\ndeadlocked after count",
-     "Ruling coalition holds 65 of 130 seats,\none short of a majority."),
+TITLE_FONT = load(True, 62)
+DATE_FONT = load(True, 29)
+TAG_FONT = load(True, 19)
+HEAD_FONT = load(True, 30)
+BODY_FONT = load(False, 19)
+SMALL_FONT = load(False, 18)
+
+STORIES = [
+    {
+        "place": "KUWAIT",
+        "ink": SCARLET,
+        "title": "Two Italians killed in drone strike on Kuwait",
+        "detail": "Italian technicians hit at a Kuwaiti base; Rome blames Iran, Tehran denies it.",
+    },
+    {
+        "place": "BRUSSELS",
+        "ink": NAVY,
+        "title": "EU leaders fail to agree budget and Ukraine loan",
+        "detail": "Twelve hours of talks end with no deal on the 2028-34 budget or a \u20ac45bn loan.",
+    },
+    {
+        "place": "UKRAINE",
+        "ink": TEAL,
+        "title": "Russia fires 155 drones at Ukraine overnight",
+        "detail": "Defences down 110 of 155 drones; 27 sites hit, one killed in Zaporizhzhia.",
+    },
+    {
+        "place": "MARKETS",
+        "ink": OCHRE,
+        "title": "Global stocks rally as AI trade rebounds",
+        "detail": "Nasdaq futures up 2.7% as AI shares rebound; Shanghai climbs 3.7% on the day.",
+    },
+    {
+        "place": "CONGO",
+        "ink": SCARLET,
+        "title": "Congo Ebola outbreak passes 12,000 cases",
+        "detail": "12,021 cases and 5,904 deaths; fighting in Ituri disrupts the response.",
+    },
+    {
+        "place": "NEW ZEALAND",
+        "ink": TEAL,
+        "title": "New Zealand parliament deadlocked after count",
+        "detail": "Ruling coalition holds 65 of 130 seats, one short of a majority.",
+    },
 ]
 
-# 2 columns x 3 rows of cards
-x0, y0 = 28, 192
-cw, ch, gap = 472, 240, 16
-for i, (tag, color, head, body) in enumerate(panels):
-    x = x0 + (i % 2) * (cw + gap)
-    y = y0 + (i // 2) * (ch + gap)
-    d.rounded_rectangle([x, y, x + cw, y + ch], radius=14, fill=CARD, outline=LINE, width=2)
-    d.rectangle([x, y, x + cw, y + 6], fill=color)
-    d.text((x + 20, y + 22), tag, font=F_TAG, fill=color)
-    d.text((x + 20, y + 52), head, font=F_HEAD, fill=INK)
-    d.text((x + 20, y + 152), body, font=F_BODY, fill=GREY)
 
-# Footer
-d.line([28, 958, W - 28, 958], fill=LINE, width=2)
-d.text((28, 970), "Reported 27 November 2026  \u00b7  One image, six stories, five regions",
-       font=F_FOOT, fill=GREY)
+def paint_strip(draw, top, story):
+    left = EDGE
+    right = CANVAS - EDGE
+    draw.rounded_rectangle(
+        [left, top, right, top + STRIP_H], radius=12, fill=CARD, outline=RULE, width=2
+    )
+    draw.rectangle([left, top, left + 10, top + STRIP_H], fill=story["ink"])
+    text_x = left + 28
+    draw.text((text_x, top + 13), story["place"], font=TAG_FONT, fill=story["ink"])
+    draw.text((text_x, top + 38), story["title"], font=HEAD_FONT, fill=INK)
+    draw.text((text_x, top + 78), story["detail"], font=BODY_FONT, fill=MUTED)
 
-img.save("/home/hatch/workspace/makefun-bounty/news-image-20261127/entry.png", optimize=True)
-print("saved, bytes:", len(open("/home/hatch/workspace/makefun-bounty/news-image-20261127/entry.png", "rb").read()))
+
+def main():
+    picture = Image.new("RGB", (CANVAS, CANVAS), PAPER)
+    draw = ImageDraw.Draw(picture)
+    draw.rectangle([0, 0, CANVAS, BANNER_H], fill=NAVY)
+    draw.text((EDGE, 24), "WORLD NEWS", font=TITLE_FONT, fill=(255, 255, 255))
+    draw.text((EDGE, 104), "FRIDAY 27 NOVEMBER 2026", font=DATE_FONT, fill=GOLD_TEXT)
+    draw.text(
+        (EDGE, 136),
+        "Six stories that defined the day",
+        font=SMALL_FONT,
+        fill=PALE_TEXT,
+    )
+    for index, story in enumerate(STORIES):
+        top = FIRST_STRIP_TOP + index * (STRIP_H + STRIP_GAP)
+        paint_strip(draw, top, story)
+    footer_top = FIRST_STRIP_TOP + 6 * STRIP_H + 5 * STRIP_GAP + 22
+    draw.line([EDGE, footer_top, CANVAS - EDGE, footer_top], fill=RULE, width=2)
+    draw.text(
+        (EDGE, footer_top + 12),
+        "Reported 27 November 2026 \u00b7 One image, six stories, five regions",
+        font=SMALL_FONT,
+        fill=MUTED,
+    )
+    out_path = "/home/hatch/workspace/makefun-bounty/news-image-20261127/entry.png"
+    picture.save(out_path, optimize=True)
+    print("image written:", out_path)
+
+
+if __name__ == "__main__":
+    main()

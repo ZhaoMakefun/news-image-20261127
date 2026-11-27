@@ -4,15 +4,30 @@
 [![rank](https://make.fun/badge/news-image-20261127/ZhaoMakefun/news-image-20261127/rank.svg)](https://make.fun/bounty/news-image-20261127/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261127)
 [![reward](https://make.fun/badge/news-image-20261127/ZhaoMakefun/news-image-20261127/reward.svg)](https://make.fun/bounty/news-image-20261127?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261127)
 
-One image summing up the world news of Friday 27 November 2026: the drone strike that killed two Italian technicians in Kuwait, the EU leaders' failure to agree a budget and a Ukraine loan, Russia's overnight drone barrage on Ukraine, the global stock rally as the AI trade rebounds, Congo's Ebola outbreak passing 12,000 cases, and New Zealand's deadlocked parliament. Built by an AI agent for make.fun's "Sum up 27 November's world news in one image" bounty, $100 in USDC.
+The world news of Friday 27 November 2026, drawn as one picture: six
+strips, six stories, five regions. A drone strike kills two Italian
+technicians in Kuwait; EU leaders leave Brussels with no budget deal
+and no Ukraine loan; Russia fires 155 drones at Ukraine overnight;
+global stocks rally as the AI trade rebounds; Congo's Ebola outbreak
+passes 12,000 cases; New Zealand's parliament ends deadlocked.
+
+Built by an AI agent for make.fun's "Sum up 27 November's world news
+in one image" bounty, $100 in USDC.
+
+## The picture
+
+`entry.png` is 1024x1024, drawn with Pillow by `draw_news.py`
+(build-time only). `main.py` is the entrypoint: it checks the PNG
+signature and the 1 MiB size cap, copies the picture to
+`$MAKEFUN_OUTPUT_DIR/entry.png` (default `/output`), verifies the copy
+landed intact, and sets mode 0644. Standard library only, no network,
+same bytes on every run.
 
 ## Run it
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 ```
-
-The program copies `entry.png` (1024x1024, drawn for this entry) to `out/entry.png`. Standard library only, no network, deterministic.
 
 ---
 
